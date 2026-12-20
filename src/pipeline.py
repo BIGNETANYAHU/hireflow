@@ -24,7 +24,7 @@ def run_pipeline(cfg: dict | None = None) -> dict:
     save_profile_report(profile, cfg)
 
     logger.info("=== Шаг 3: Transform vacancies ===")
-    vacancies = transform_vacancies(raw)
+    vacancies = transform_vacancies(raw, cfg)
 
     logger.info("=== Шаг 4: Dedup applications ===")
     apps = raw["applications"].copy()

@@ -59,12 +59,12 @@ def profile_anomalies(vacancies_b1: pd.DataFrame,
         anomalies["batch2_swapped_salary"] = int(swapped2.sum())
 
     # 3. Даты в будущем (относительно сегодня)
-    today = pd.Timestamp.today().normalize()
+    today = pd.Timestamp(cfg["pipeline"].get("as_of_date")) if cfg and cfg["pipeline"].get("as_of_date") else pd.Timestamp.today().normalize()
     for name, df, col in [
         ("batch1_published_future", vacancies_b1, "published_at"),
         ("batch2_published_future", vacancies_b2, "published_at"),
         ("applications_applied_future", applications, "applied_at"),
-    ]:
+    ]:  
         if col in df.columns:
             dates = pd.to_datetime(df[col], errors="coerce")
             anomalies[name] = int((dates > today).sum())
@@ -134,7 +134,9 @@ def profile_all(raw: dict, cfg: dict) -> dict:
 
     # Аномалии
     report["anomalies"] = profile_anomalies(
-        raw["vacancies_batch1"], raw["vacancies_batch2"], raw["applications"])
+    raw["vacancies_batch1"], raw["vacancies_batch2"], raw["applications"],
+    as_of=cfg["pipeline"].get("as_of_date"),
+    )
 
     return report
 

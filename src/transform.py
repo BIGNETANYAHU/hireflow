@@ -49,14 +49,14 @@ def clean_salary(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def mark_future_published(df: pd.DataFrame) -> pd.DataFrame:
+def mark_future_published(df: pd.DataFrame, as_of: str | None = None) -> pd.DataFrame:
     out = df.copy()
-    today = pd.Timestamp.today().normalize()
+    today = pd.Timestamp(as_of) if as_of else pd.Timestamp.today().normalize()
     pub = pd.to_datetime(out["published_at"], errors="coerce")
     out["is_future_published"] = pub > today
     n = int(out["is_future_published"].sum())
     if n:
-        logger.warning("Дата публикации в будущем: %d строк", n)
+        logger.warning("Дата публикации в будущем (относительно %s): %d строк", today.date(), n)
     return out
 
 
@@ -92,7 +92,8 @@ def merge_vacancies(b1: pd.DataFrame, b2: pd.DataFrame) -> pd.DataFrame:
     return merged
 
 
-def transform_vacancies(raw: dict) -> pd.DataFrame:
+def transform_vacancies(raw: dict, cfg: dict | None = None) -> pd.DataFrame:
+    as_of = cfg["pipeline"].get("as_of_date") if cfg else None
     b1 = normalize_vacancies_batch1(raw["vacancies_batch1"])
     b2 = normalize_vacancies_batch2(raw["vacancies_batch2"])
 
@@ -101,7 +102,7 @@ def transform_vacancies(raw: dict) -> pd.DataFrame:
 
     merged = merge_vacancies(b1, b2)
     merged = clean_salary(merged)
-    merged = mark_future_published(merged)
+    merged = mark_future_published(merged, as_of=as_of)
 
     # Приводим типы дат
     for col in ["published_at", "closed_at"]:
