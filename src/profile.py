@@ -133,6 +133,30 @@ def profile_all(raw: dict, cfg: dict) -> dict:
         "sample_ids": sorted(list(overlap))[:10],
     }
 
+    apps = raw["applications"]
+    dup_key = ["candidate_id", "vacancy_id"]
+    dup_groups = apps[apps.duplicated(subset=dup_key, keep=False)]
+    n_dup_rows = int(len(dup_groups))
+    n_dup_removed = int(apps.duplicated(subset=dup_key).sum())
+    report["dedup"] = {
+    "key": dup_key,
+    "rows_in_duplicate_groups": n_dup_rows,
+    "rows_to_remove": n_dup_removed,
+    "sample_application_ids": dup_groups["application_id"].head(10).tolist(),
+    }
+
+    # ПДн в resume_text
+    cand = raw["candidates"]
+    if "resume_text" in cand.columns:
+        from src.scrub_pii import scrub_text
+        before = cand["resume_text"].astype(str)
+        after = before.apply(scrub_text)
+        changed = int((before != after).sum())
+        report["pii"] = {
+            "resume_text_rows_with_pii": changed,
+            "sample_candidate_ids": cand.loc[before != after, "candidate_id"].head(10).tolist(),
+        }
+
     # Аномалии
     report["anomalies"] = profile_anomalies(
         raw["vacancies_batch1"], raw["vacancies_batch2"], raw["applications"],

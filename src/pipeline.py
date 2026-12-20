@@ -1,10 +1,17 @@
 import logging
+import json
+from pathlib import Path
 
 from src.config import load_config
 from src.extract import extract_all
 from src.profile import profile_all, save_profile_report
 from src.transform import transform_vacancies
-from src.dedup import drop_orphan_applications, deduplicate_applications, mark_stage_before_applied, mark_stale_applications
+from src.dedup import (
+    drop_orphan_applications,
+    deduplicate_applications,
+    mark_stage_before_applied,
+    mark_stale_applications,
+)
 from src.scrub_pii import build_candidates_clean
 from src.load import load_all
 from src.marts import build_all_marts
@@ -15,6 +22,7 @@ logger = logging.getLogger(__name__)
 def run_pipeline(cfg: dict | None = None) -> dict:
     if cfg is None:
         cfg = load_config()
+        Path("reports").mkdir(exist_ok=True)
 
     logger.info("=== Шаг 1: Extract ===")
     raw = extract_all(cfg)
@@ -29,11 +37,35 @@ def run_pipeline(cfg: dict | None = None) -> dict:
     logger.info("=== Шаг 4: Dedup applications ===")
     apps = raw["applications"].copy()
     apps = drop_orphan_applications(apps, vacancies, raw["candidates"])
+
+    orphan_ids = sorted(
+        set(raw["applications"]["application_id"]) - set(apps["application_id"])
+    )
+    with open("reports/orphans_report.json", "w", encoding="utf-8") as f:
+        json.dump(
+            {"orphan_application_ids": orphan_ids, "count": len(orphan_ids)},
+            f, ensure_ascii=False, indent=2,
+        )
+    logger.info("Отчёт по битым ссылкам: reports/orphans_report.json (%d)", len(orphan_ids))
+
+    before_ids = set(apps["application_id"])  # после удаления битых ссылок
     apps = deduplicate_applications(
         apps,
         key=cfg["pipeline"]["dedup_key"],
         keep=cfg["pipeline"]["dedup_keep"],
     )
+    after_ids = set(apps["application_id"])
+    dropped_ids = sorted(before_ids - after_ids)
+
+    with open("reports/dedup_report.json", "w", encoding="utf-8") as f:
+        json.dump(
+            {"dropped_application_ids": dropped_ids, "count": len(dropped_ids)},
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
+    logger.info("Отчёт по дедупликации: reports/dedup_report.json (%d удалённых)", len(dropped_ids))
+
     apps = mark_stage_before_applied(apps)
     apps = mark_stale_applications(
         apps,

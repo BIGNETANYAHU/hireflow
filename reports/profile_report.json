@@ -326,5 +326,40 @@
     "batch2_published_future": 3,
     "applications_applied_future": 0,
     "stage_before_applied": 5
+  },
+  "dedup": {
+    "key": [
+      "candidate_id",
+      "vacancy_id"
+    ],
+    "rows_in_duplicate_groups": 88,
+    "rows_to_remove": 44,
+    "sample_application_ids": [
+      5036,
+      5038,
+      5043,
+      5044,
+      5057,
+      5058,
+      5192,
+      5195,
+      5258,
+      5259
+    ]
+  },
+  "pii": {
+    "resume_text_rows_with_pii": 35,
+    "sample_candidate_ids": [
+      10015,
+      10103,
+      10106,
+      10121,
+      10151,
+      10154,
+      10161,
+      10171,
+      10210,
+      10216
+    ]
   }
 }
