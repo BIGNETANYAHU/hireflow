@@ -59,11 +59,35 @@ def mark_future_published(df: pd.DataFrame, as_of: str | None = None) -> pd.Data
         logger.warning("Дата публикации в будущем (относительно %s): %d строк", today.date(), n)
     return out
 
+REGION_MAP = {
+    "Москва": "Москва",
+    "г. Москва": "Москва",
+    "MSK": "Москва",
+    "москва": "Москва",
+    "Moscow": "Москва",
+    "Санкт-Петербург": "Санкт-Петербург",
+    "СПб": "Санкт-Петербург",
+    "Питер": "Санкт-Петербург",
+    "г. Санкт-Петербург": "Санкт-Петербург",
+    "Санкт-петербург": "Санкт-Петербург",
+    "SPB": "Санкт-Петербург",
+    "Новосибирск": "Новосибирск",
+    "г. Новосибирск": "Новосибирск",
+    "Нск": "Новосибирск",
+    "Екатеринбург": "Екатеринбург",
+    "г. Екатеринбург": "Екатеринбург",
+    "Екб": "Екатеринбург",
+    "екатеринбург": "Екатеринбург",
+    "Краснодар": "Краснодар",
+    "Нижний Новгород": "Нижний Новгород",
+    "Самара": "Самара",
+    "Казань": "Казань",
+}
 
 def normalize_region(df: pd.DataFrame, column: str = "region") -> pd.DataFrame:
     out = df.copy()
     out[column] = out[column].astype(str).str.strip()
-    # пустые → «неизвестно»
+    out[column] = out[column].replace(REGION_MAP)
     out.loc[out[column].isin(["", "nan", "None"]), column] = "неизвестно"
     return out
 
@@ -90,6 +114,14 @@ def merge_vacancies(b1: pd.DataFrame, b2: pd.DataFrame) -> pd.DataFrame:
     merged = pd.concat([b1, b2], ignore_index=True, sort=False)
     logger.info("Объединённые вакансии: %d строк", len(merged))
     return merged
+
+
+def mark_stale(df, as_of, months=18):
+    out = df.copy()
+    cutoff = pd.Timestamp(as_of) - pd.DateOffset(months=months)
+    pub = pd.to_datetime(out["published_at"], errors="coerce")
+    out["is_stale"] = pub < cutoff
+    return out
 
 
 def transform_vacancies(raw: dict, cfg: dict | None = None) -> pd.DataFrame:

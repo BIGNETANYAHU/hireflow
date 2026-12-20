@@ -63,6 +63,31 @@ def build_mart_funnel(con: duckdb.DuckDBPyConnection) -> None:
     logger.info("mart_funnel: %d строк", n)
 
 
+def build_mart_time_to_close(con: duckdb.DuckDBPyConnection) -> None:
+    """Медиана и среднее дней от публикации до закрытия вакансии по категориям."""
+    con.execute("""
+        CREATE OR REPLACE TABLE mart_time_to_close AS
+        WITH closed AS (
+            SELECT
+                category,
+                DATE_DIFF('day', CAST(published_at AS DATE), CAST(closed_at AS DATE)) AS days_to_close
+            FROM vacancies
+            WHERE closed_at IS NOT NULL
+              AND status IN ('closed', 'archived')
+        )
+        SELECT
+            category,
+            COUNT(*) AS closed_count,
+            MEDIAN(days_to_close) AS median_days,
+            AVG(days_to_close) AS avg_days
+        FROM closed
+        GROUP BY category
+        ORDER BY category
+    """)
+    n = con.execute("SELECT COUNT(*) FROM mart_time_to_close").fetchone()[0]
+    logger.info("mart_time_to_close: %d строк", n)
+
+
 def build_mart_time_to_hire(con: duckdb.DuckDBPyConnection) -> None:
     con.execute("""
         CREATE OR REPLACE TABLE mart_time_to_hire AS
@@ -144,6 +169,7 @@ def build_all_marts(cfg: dict) -> None:
     con = duckdb.connect(cfg["paths"]["duckdb"])
     build_mart_funnel(con)
     build_mart_time_to_hire(con)
+    build_mart_time_to_close(con)
     build_mart_drop_points(con)
     con.close()
     logger.info("Все витрины построены")

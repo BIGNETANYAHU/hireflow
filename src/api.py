@@ -69,6 +69,25 @@ def time_to_hire(category: str | None = Query(default=None)):
         con.close()
 
 
+@app.get("/metrics/time-to-close")
+def time_to_close(category: str | None = Query(default=None)):
+    """Медиана дней от публикации до закрытия вакансии по категориям."""
+    con = _connect()
+    try:
+        _check_category(con, category)
+        if category:
+            df = con.execute(
+                "SELECT * FROM mart_time_to_close WHERE category = ?", [category]
+            ).fetchdf()
+        else:
+            df = con.execute("SELECT * FROM mart_time_to_close ORDER BY category").fetchdf()
+        if df.empty:
+            raise HTTPException(status_code=404, detail="Нет данных по заданному фильтру")
+        return df.to_dict(orient="records")
+    finally:
+        con.close()
+
+
 @app.get("/metrics/drop-points")
 def drop_points(
     category: str | None = Query(default=None),
