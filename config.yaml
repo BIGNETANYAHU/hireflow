@@ -1,0 +1,21 @@
+paths:
+  raw_dir: data/raw
+  employers: data/raw/employers.csv
+  vacancies_batch1: data/raw/vacancies_batch1.csv
+  vacancies_batch2: data/raw/vacancies_batch2.json
+  candidates: data/raw/candidates.csv
+  applications: data/raw/applications.jsonl
+  duckdb: hireflow.duckdb
+  reports_dir: reports
+  profile_report: reports/profile_report.json
+  pipeline_log: reports/pipeline.log
+
+pipeline:
+  dedup_key: [candidate_id, vacancy_id]
+  dedup_keep: earliest
+  fk_violation_action: drop
+  normalize_regions: true
+
+pii:
+  drop_fields: [full_name, phone, email]
+  scrub_patterns: [phone, email]

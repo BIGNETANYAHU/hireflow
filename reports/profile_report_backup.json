@@ -1,0 +1,330 @@
+{
+  "sources": {
+    "employers": {
+      "source": "employers",
+      "rows": 60,
+      "columns": [
+        "employer_id",
+        "name",
+        "industry",
+        "region",
+        "size_category"
+      ],
+      "missing": {
+        "employer_id": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "name": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "industry": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "region": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "size_category": {
+          "missing": 0,
+          "missing_share": 0.0
+        }
+      },
+      "duplicates": {
+        "key": "employer_id",
+        "duplicates": 0,
+        "total": 60
+      }
+    },
+    "vacancies_batch1": {
+      "source": "vacancies_batch1",
+      "rows": 320,
+      "columns": [
+        "vacancy_id",
+        "employer_id",
+        "title",
+        "category",
+        "region",
+        "salary_range",
+        "status",
+        "published_at",
+        "closed_at"
+      ],
+      "missing": {
+        "vacancy_id": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "employer_id": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "title": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "category": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "region": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "salary_range": {
+          "missing": 48,
+          "missing_share": 0.15
+        },
+        "status": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "published_at": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "closed_at": {
+          "missing": 27,
+          "missing_share": 0.0844
+        }
+      },
+      "duplicates": {
+        "key": "vacancy_id",
+        "duplicates": 0,
+        "total": 320
+      }
+    },
+    "vacancies_batch2": {
+      "source": "vacancies_batch2",
+      "rows": 184,
+      "columns": [
+        "vacancy_id",
+        "employer_id",
+        "title",
+        "category",
+        "region",
+        "work_format",
+        "status",
+        "published_at",
+        "closed_at",
+        "salary.min",
+        "salary.max",
+        "salary.currency"
+      ],
+      "missing": {
+        "vacancy_id": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "employer_id": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "title": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "category": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "region": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "work_format": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "status": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "published_at": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "closed_at": {
+          "missing": 30,
+          "missing_share": 0.163
+        },
+        "salary.min": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "salary.max": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "salary.currency": {
+          "missing": 0,
+          "missing_share": 0.0
+        }
+      },
+      "duplicates": {
+        "key": "vacancy_id",
+        "duplicates": 0,
+        "total": 184
+      }
+    },
+    "candidates": {
+      "source": "candidates",
+      "rows": 700,
+      "columns": [
+        "candidate_id",
+        "full_name",
+        "phone",
+        "email",
+        "city",
+        "resume_text",
+        "registered_at"
+      ],
+      "missing": {
+        "candidate_id": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "full_name": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "phone": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "email": {
+          "missing": 70,
+          "missing_share": 0.1
+        },
+        "city": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "resume_text": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "registered_at": {
+          "missing": 0,
+          "missing_share": 0.0
+        }
+      },
+      "duplicates": {
+        "key": "candidate_id",
+        "duplicates": 0,
+        "total": 700
+      }
+    },
+    "applications": {
+      "source": "applications",
+      "rows": 1539,
+      "columns": [
+        "application_id",
+        "candidate_id",
+        "vacancy_id",
+        "applied_at",
+        "stage",
+        "stage_history",
+        "source"
+      ],
+      "missing": {
+        "application_id": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "candidate_id": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "vacancy_id": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "applied_at": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "stage": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "stage_history": {
+          "missing": 0,
+          "missing_share": 0.0
+        },
+        "source": {
+          "missing": 0,
+          "missing_share": 0.0
+        }
+      },
+      "duplicates": {
+        "key": "application_id",
+        "duplicates": 0,
+        "total": 1539
+      }
+    }
+  },
+  "referential_integrity": {
+    "vacancies_b1_employer": {
+      "child": "employer_id",
+      "parent": "employer_id",
+      "orphan_rows": 0,
+      "orphan_share": 0.0,
+      "sample_ids": []
+    },
+    "vacancies_b2_employer": {
+      "child": "employer_id",
+      "parent": "employer_id",
+      "orphan_rows": 0,
+      "orphan_share": 0.0,
+      "sample_ids": []
+    },
+    "applications_vacancy": {
+      "child": "vacancy_id",
+      "parent": "vacancy_id",
+      "orphan_rows": 15,
+      "orphan_share": 0.0097,
+      "sample_ids": [
+        1518,
+        1511,
+        1509,
+        1528,
+        1523
+      ]
+    },
+    "applications_candidate": {
+      "child": "candidate_id",
+      "parent": "candidate_id",
+      "orphan_rows": 14,
+      "orphan_share": 0.0091,
+      "sample_ids": [
+        10707,
+        10714,
+        10705,
+        10703,
+        10711
+      ]
+    },
+    "vacancy_id_overlap_between_batches": {
+      "overlap_count": 4,
+      "sample_ids": [
+        1200,
+        1244,
+        1261,
+        1307
+      ]
+    }
+  },
+  "anomalies": {
+    "batch1_negative_salary": 2,
+    "batch1_swapped_salary": 0,
+    "batch2_negative_salary": 3,
+    "batch2_swapped_salary": 0,
+    "batch1_published_future": 1,
+    "batch2_published_future": 3,
+    "applications_applied_future": 0,
+    "stage_before_applied": 5
+  }
+}
