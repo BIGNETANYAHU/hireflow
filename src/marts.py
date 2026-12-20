@@ -64,7 +64,6 @@ def build_mart_funnel(con: duckdb.DuckDBPyConnection) -> None:
 
 
 def build_mart_time_to_hire(con: duckdb.DuckDBPyConnection) -> None:
-    """Медиана дней от отклика до найма в разрезе категории."""
     con.execute("""
         CREATE OR REPLACE TABLE mart_time_to_hire AS
         WITH hired AS (
