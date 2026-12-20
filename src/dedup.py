@@ -79,6 +79,20 @@ def mark_stage_before_applied(apps: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def mark_stale_applications(apps, as_of, threshold_days=30):
+    out = apps.copy()
+    cutoff = pd.Timestamp(as_of) - pd.Timedelta(days=threshold_days)
+    last_changed = out["stage_history"].apply(
+        lambda h: max((pd.Timestamp(e["changed_at"]) for e in (h or [])), default=pd.NaT)
+    )
+    out["last_stage_changed_at"] = last_changed
+    out["is_stale"] = (
+        out["stage"].isin(["response", "viewed", "interview", "offer"])
+        & (last_changed < cutoff)
+    )
+    return out
+
+
 def dedup_applications(raw: dict, cfg: dict) -> pd.DataFrame:
     apps = raw["applications"].copy()
     vacancies = raw["vacancies_batch1"]  # только для валидации FK

@@ -165,11 +165,60 @@ def build_mart_drop_points(con: duckdb.DuckDBPyConnection) -> None:
     logger.info("mart_drop_points: %d строк", n)
 
 
+def build_mart_stage_losses(con):
+    con.execute("""
+        CREATE OR REPLACE TABLE mart_stage_losses AS
+        WITH per_app AS (
+            SELECT
+                a.application_id,
+                v.category,
+                a.stage,
+                a.is_stale,
+                MAX(CASE WHEN ev.stage = 'response'  THEN 1 ELSE 0 END) AS reached_response,
+                MAX(CASE WHEN ev.stage = 'viewed'    THEN 1 ELSE 0 END) AS reached_viewed,
+                MAX(CASE WHEN ev.stage = 'interview' THEN 1 ELSE 0 END) AS reached_interview,
+                MAX(CASE WHEN ev.stage = 'offer'     THEN 1 ELSE 0 END) AS reached_offer,
+                MAX(CASE WHEN ev.stage = 'hired'     THEN 1 ELSE 0 END) AS reached_hired
+            FROM applications a
+            JOIN vacancies v ON a.vacancy_id = v.vacancy_id
+            LEFT JOIN unnest(a.stage_history) AS t(ev) ON TRUE
+            GROUP BY a.application_id, v.category, a.stage, a.is_stale
+        ),
+        transitions AS (
+            SELECT 'response -> viewed' AS transition, category, stage, is_stale,
+                   CASE WHEN reached_response = 1 AND reached_viewed = 0 THEN 1 ELSE 0 END AS lost
+            FROM per_app
+            UNION ALL
+            SELECT 'viewed -> interview', category, stage, is_stale,
+                   CASE WHEN reached_viewed = 1 AND reached_interview = 0 THEN 1 ELSE 0 END
+            FROM per_app
+            UNION ALL
+            SELECT 'interview -> offer', category, stage, is_stale,
+                   CASE WHEN reached_interview = 1 AND reached_offer = 0 THEN 1 ELSE 0 END
+            FROM per_app
+            UNION ALL
+            SELECT 'offer -> hired', category, stage, is_stale,
+                   CASE WHEN reached_offer = 1 AND reached_hired = 0 THEN 1 ELSE 0 END
+            FROM per_app
+        )
+        SELECT
+            transition,
+            category,
+            SUM(lost) AS lost,
+            SUM(CASE WHEN lost = 1 AND stage = 'rejected' THEN 1 ELSE 0 END) AS rejected,
+            SUM(CASE WHEN lost = 1 AND is_stale THEN 1 ELSE 0 END) AS stale,
+            SUM(CASE WHEN lost = 1 AND NOT is_stale AND stage <> 'rejected' THEN 1 ELSE 0 END) AS in_progress
+        FROM transitions
+        GROUP BY transition, category
+        ORDER BY transition, category
+    """)
+
 def build_all_marts(cfg: dict) -> None:
     con = duckdb.connect(cfg["paths"]["duckdb"])
     build_mart_funnel(con)
     build_mart_time_to_hire(con)
     build_mart_time_to_close(con)
     build_mart_drop_points(con)
+    build_mart_stage_losses(con)
     con.close()
     logger.info("Все витрины построены")

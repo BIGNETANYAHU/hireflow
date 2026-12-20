@@ -4,7 +4,7 @@ from src.config import load_config
 from src.extract import extract_all
 from src.profile import profile_all, save_profile_report
 from src.transform import transform_vacancies
-from src.dedup import drop_orphan_applications, deduplicate_applications, mark_stage_before_applied
+from src.dedup import drop_orphan_applications, deduplicate_applications, mark_stage_before_applied, mark_stale_applications
 from src.scrub_pii import build_candidates_clean
 from src.load import load_all
 from src.marts import build_all_marts
@@ -35,6 +35,11 @@ def run_pipeline(cfg: dict | None = None) -> dict:
         keep=cfg["pipeline"]["dedup_keep"],
     )
     apps = mark_stage_before_applied(apps)
+    apps = mark_stale_applications(
+        apps,
+        as_of=cfg["pipeline"].get("as_of_date"),
+        threshold_days=cfg["pipeline"].get("stale_days", 30),
+    )
 
     logger.info("=== Шаг 5: Scrub PII ===")
     candidates_clean = build_candidates_clean(raw["candidates"])

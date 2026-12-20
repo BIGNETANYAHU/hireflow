@@ -16,6 +16,7 @@ pipeline:
   fk_violation_action: drop
   normalize_regions: true
   as_of_date: "2026-10-19"
+  stale_days: 30
 
 pii:
   drop_fields: [full_name, phone, email]

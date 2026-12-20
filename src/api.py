@@ -87,6 +87,24 @@ def time_to_close(category: str | None = Query(default=None)):
     finally:
         con.close()
 
+@app.get("/metrics/stage-losses")
+def stage_losses(category: str | None = Query(default=None)):
+    con = _connect()
+    try:
+        _check_category(con, category)
+        q = "SELECT * FROM mart_stage_losses WHERE 1=1"
+        params = []
+        if category:
+            q += " AND category = ?"
+            params.append(category)
+        q += " ORDER BY transition, category"
+        df = con.execute(q, params).fetchdf()
+        if df.empty:
+            raise HTTPException(status_code=404, detail="Нет данных по заданному фильтру")
+        return df.to_dict(orient="records")
+    finally:
+        con.close()
+        
 
 @app.get("/metrics/drop-points")
 def drop_points(
