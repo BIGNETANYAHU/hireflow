@@ -100,7 +100,6 @@ def normalize_category(df: pd.DataFrame, column: str = "category") -> pd.DataFra
 
 
 def merge_vacancies(b1: pd.DataFrame, b2: pd.DataFrame) -> pd.DataFrame:
-    # помечаем источник
     b1 = b1.copy()
     b2 = b2.copy()
     b1["source_batch"] = "batch1"
@@ -136,7 +135,6 @@ def transform_vacancies(raw: dict, cfg: dict | None = None) -> pd.DataFrame:
     merged = clean_salary(merged)
     merged = mark_future_published(merged, as_of=as_of)
 
-    # Приводим типы дат
     for col in ["published_at", "closed_at"]:
         if col in merged.columns:
             merged[col] = pd.to_datetime(merged[col], errors="coerce")

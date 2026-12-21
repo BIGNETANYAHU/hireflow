@@ -95,21 +95,18 @@ def mark_stale_applications(apps, as_of, threshold_days=30):
 
 def dedup_applications(raw: dict, cfg: dict) -> pd.DataFrame:
     apps = raw["applications"].copy()
-    vacancies = raw["vacancies_batch1"]  # только для валидации FK
+    vacancies = raw["vacancies_batch1"]
     candidates = raw["candidates"]
 
-    # 1. Убираем битые ссылки (используем объединённые вакансии через transform)
     from src.transform import transform_vacancies
     vac_all = transform_vacancies(raw)
 
     apps = drop_orphan_applications(apps, vac_all, candidates)
 
-    # 2. Дедупликация по ключу из конфига
     key = cfg["pipeline"]["dedup_key"]
     keep = cfg["pipeline"]["dedup_keep"]
     apps = deduplicate_applications(apps, key=key, keep=keep)
 
-    # 3. Помечаем аномалию stage_before_applied
     apps = mark_stage_before_applied(apps)
 
     return apps

@@ -43,7 +43,6 @@ def profile_anomalies(vacancies_b1: pd.DataFrame,
                       as_of: str | None = None) -> dict:
     anomalies = {}
 
-    # 1. Зарплата в batch1: "min-max"
     if "salary_range" in vacancies_b1.columns:
         parsed = vacancies_b1["salary_range"].astype(str).str.extract(r"(-?\d+)\s*-\s*(-?\d+)")
         parsed = parsed.apply(pd.to_numeric, errors="coerce")
@@ -52,14 +51,12 @@ def profile_anomalies(vacancies_b1: pd.DataFrame,
         anomalies["batch1_negative_salary"] = int(neg.sum())
         anomalies["batch1_swapped_salary"] = int(swapped.sum())
 
-    # 2. Зарплата в batch2: объект salary.min / salary.max
     if "salary.min" in vacancies_b2.columns:
         neg2 = (vacancies_b2["salary.min"] < 0) | (vacancies_b2["salary.max"] < 0)
         swapped2 = vacancies_b2["salary.min"] > vacancies_b2["salary.max"]
         anomalies["batch2_negative_salary"] = int(neg2.sum())
         anomalies["batch2_swapped_salary"] = int(swapped2.sum())
 
-    # 3. Даты в будущем (относительно сегодня)
     today = pd.Timestamp(as_of) if as_of else pd.Timestamp.today().normalize()
     for name, df, col in [
         ("batch1_published_future", vacancies_b1, "published_at"),
@@ -70,7 +67,6 @@ def profile_anomalies(vacancies_b1: pd.DataFrame,
             dates = pd.to_datetime(df[col], errors="coerce")
             anomalies[name] = int((dates > today).sum())
 
-    # 4. status_changed_at раньше applied_at (по stage_history)
     if "stage_history" in applications.columns:
         bad = 0
         for _, row in applications.iterrows():
@@ -107,14 +103,12 @@ def profile_all(raw: dict, cfg: dict) -> dict:
     report["sources"]["candidates"] = profile_source("candidates", raw["candidates"], "candidate_id")
     report["sources"]["applications"] = profile_source("applications", raw["applications"], "application_id")
 
-    # Ссылочная целостность
     ri = report["referential_integrity"]
     ri["vacancies_b1_employer"] = profile_fk(
         raw["vacancies_batch1"], "employer_id", raw["employers"], "employer_id")
     ri["vacancies_b2_employer"] = profile_fk(
         raw["vacancies_batch2"], "employer_id", raw["employers"], "employer_id")
 
-    # applications ссылается на объединённые вакансии
     all_vac_ids = pd.concat([
         raw["vacancies_batch1"][["vacancy_id"]],
         raw["vacancies_batch2"][["vacancy_id"]],
@@ -124,7 +118,6 @@ def profile_all(raw: dict, cfg: dict) -> dict:
     ri["applications_candidate"] = profile_fk(
         raw["applications"], "candidate_id", raw["candidates"], "candidate_id")
 
-    # Пересечение vacancy_id между партиями
     ids1 = set(raw["vacancies_batch1"]["vacancy_id"].dropna())
     ids2 = set(raw["vacancies_batch2"]["vacancy_id"].dropna())
     overlap = ids1 & ids2
@@ -145,7 +138,6 @@ def profile_all(raw: dict, cfg: dict) -> dict:
     "sample_application_ids": dup_groups["application_id"].head(10).tolist(),
     }
 
-    # ПДн в resume_text
     cand = raw["candidates"]
     if "resume_text" in cand.columns:
         from src.scrub_pii import scrub_text
@@ -157,7 +149,6 @@ def profile_all(raw: dict, cfg: dict) -> dict:
             "sample_candidate_ids": cand.loc[before != after, "candidate_id"].head(10).tolist(),
         }
 
-    # Аномалии
     report["anomalies"] = profile_anomalies(
         raw["vacancies_batch1"], raw["vacancies_batch2"], raw["applications"],
         as_of=cfg["pipeline"].get("as_of_date"),
