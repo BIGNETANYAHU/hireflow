@@ -6,6 +6,29 @@ import pandas as pd
 
 logger = logging.getLogger(__name__)
 
+REQUIRED_COLUMNS = {
+    "employers": ["employer_id", "name", "industry", "region", "size_category"],
+    "vacancies_batch1": ["vacancy_id", "employer_id", "title", "category", "region",
+                         "salary_range", "status", "published_at", "closed_at"],
+    "vacancies_batch2": ["vacancy_id", "employer_id", "title", "category", "region",
+                         "salary.min", "salary.max", "salary.currency", "work_format",
+                         "status", "published_at", "closed_at"],
+    "candidates": ["candidate_id", "full_name", "phone", "email", "city",
+                   "resume_text", "registered_at"],
+    "applications": ["application_id", "candidate_id", "vacancy_id", "applied_at",
+                     "stage", "stage_history", "source"],
+}
+
+
+def check_columns(name: str, df: pd.DataFrame) -> None:
+    required = REQUIRED_COLUMNS.get(name, [])
+    missing = [c for c in required if c not in df.columns]
+    if missing:
+        raise ValueError(
+            f"В источнике '{name}' отсутствуют обязательные колонки: {missing}. "
+            f"Есть: {list(df.columns)}"
+        )
+
 REQUIRED_FILES = {
     "employers": "employers.csv",
     "vacancies_batch1": "vacancies_batch1.csv",
@@ -62,10 +85,13 @@ def read_jsonl(path: str) -> pd.DataFrame:
 def extract_all(cfg: dict) -> dict:
     check_sources(cfg)
     paths = cfg["paths"]
-    return {
+    raw = {
         "employers": read_csv(paths["employers"]),
         "vacancies_batch1": read_csv(paths["vacancies_batch1"]),
         "vacancies_batch2": read_json_array(paths["vacancies_batch2"]),
         "candidates": read_csv(paths["candidates"]),
         "applications": read_jsonl(paths["applications"]),
     }
+    for name, df in raw.items():
+        check_columns(name, df)
+    return raw

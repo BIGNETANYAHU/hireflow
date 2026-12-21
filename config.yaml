@@ -9,6 +9,8 @@ paths:
   reports_dir: reports
   profile_report: reports/profile_report.json
   pipeline_log: reports/pipeline.log
+  dedup_report: reports/dedup_report.json
+  orphans_report: reports/orphans_report.json
 
 pipeline:
   dedup_key: [candidate_id, vacancy_id]

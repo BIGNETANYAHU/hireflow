@@ -1,5 +1,6 @@
 import logging
 import json
+import shutil
 from pathlib import Path
 
 from src.config import load_config
@@ -22,7 +23,16 @@ logger = logging.getLogger(__name__)
 def run_pipeline(cfg: dict | None = None) -> dict:
     if cfg is None:
         cfg = load_config()
-        Path("reports").mkdir(exist_ok=True)
+
+    reports_dir = Path(cfg["paths"].get("reports_dir", "reports"))
+    reports_dir.mkdir(parents=True, exist_ok=True)
+
+    # Бэкап БД перед запуском (если существует)
+    db_path = Path(cfg["paths"]["duckdb"])
+    if db_path.exists():
+        backup_path = db_path.with_suffix(".duckdb.bak")
+        shutil.copy(db_path, backup_path)
+        logger.info("Бэкап БД: %s", backup_path)
 
     logger.info("=== Шаг 1: Extract ===")
     raw = extract_all(cfg)
@@ -41,14 +51,15 @@ def run_pipeline(cfg: dict | None = None) -> dict:
     orphan_ids = sorted(
         set(raw["applications"]["application_id"]) - set(apps["application_id"])
     )
-    with open("reports/orphans_report.json", "w", encoding="utf-8") as f:
+    orphans_path = Path(cfg["paths"].get("orphans_report", str(reports_dir / "orphans_report.json")))
+    with open(orphans_path, "w", encoding="utf-8") as f:
         json.dump(
             {"orphan_application_ids": orphan_ids, "count": len(orphan_ids)},
             f, ensure_ascii=False, indent=2,
         )
-    logger.info("Отчёт по битым ссылкам: reports/orphans_report.json (%d)", len(orphan_ids))
+    logger.info("Отчёт по битым ссылкам: %s (%d)", orphans_path, len(orphan_ids))
 
-    before_ids = set(apps["application_id"])  # после удаления битых ссылок
+    before_ids = set(apps["application_id"])
     apps = deduplicate_applications(
         apps,
         key=cfg["pipeline"]["dedup_key"],
@@ -57,14 +68,13 @@ def run_pipeline(cfg: dict | None = None) -> dict:
     after_ids = set(apps["application_id"])
     dropped_ids = sorted(before_ids - after_ids)
 
-    with open("reports/dedup_report.json", "w", encoding="utf-8") as f:
+    dedup_path = Path(cfg["paths"].get("dedup_report", str(reports_dir / "dedup_report.json")))
+    with open(dedup_path, "w", encoding="utf-8") as f:
         json.dump(
             {"dropped_application_ids": dropped_ids, "count": len(dropped_ids)},
-            f,
-            ensure_ascii=False,
-            indent=2,
+            f, ensure_ascii=False, indent=2,
         )
-    logger.info("Отчёт по дедупликации: reports/dedup_report.json (%d удалённых)", len(dropped_ids))
+    logger.info("Отчёт по дедупликации: %s (%d удалённых)", dedup_path, len(dropped_ids))
 
     apps = mark_stage_before_applied(apps)
     apps = mark_stale_applications(
