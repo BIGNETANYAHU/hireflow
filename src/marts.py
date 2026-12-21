@@ -64,7 +64,6 @@ def build_mart_funnel(con: duckdb.DuckDBPyConnection) -> None:
 
 
 def build_mart_time_to_close(con: duckdb.DuckDBPyConnection) -> None:
-    """Медиана и среднее дней от публикации до закрытия вакансии по категориям."""
     con.execute("""
         CREATE OR REPLACE TABLE mart_time_to_close AS
         WITH closed AS (

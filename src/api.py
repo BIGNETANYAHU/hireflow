@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Query
 
 logger = logging.getLogger(__name__)
 
-DB_PATH = Path("hireflow.duckdb")
+DB_PATH = Path(os.getenv("HIREFLOW_DUCKDB", "hireflow.duckdb"))
 app = FastAPI(title="HireFlow Metrics API", version="1.0.0")
 
 
@@ -71,7 +71,6 @@ def time_to_hire(category: str | None = Query(default=None)):
 
 @app.get("/metrics/time-to-close")
 def time_to_close(category: str | None = Query(default=None)):
-    """Медиана дней от публикации до закрытия вакансии по категориям."""
     con = _connect()
     try:
         _check_category(con, category)
@@ -104,7 +103,7 @@ def stage_losses(category: str | None = Query(default=None)):
         return df.to_dict(orient="records")
     finally:
         con.close()
-        
+
 
 @app.get("/metrics/drop-points")
 def drop_points(

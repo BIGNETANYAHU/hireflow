@@ -1,9 +1,32 @@
 import json
 import logging
+from pathlib import Path
 
 import pandas as pd
 
 logger = logging.getLogger(__name__)
+
+REQUIRED_FILES = {
+    "employers": "employers.csv",
+    "vacancies_batch1": "vacancies_batch1.csv",
+    "vacancies_batch2": "vacancies_batch2.json",
+    "candidates": "candidates.csv",
+    "applications": "applications.jsonl",
+}
+
+def check_sources(cfg: dict) -> None:
+    paths = cfg["paths"]
+    missing = []
+    for key, filename in REQUIRED_FILES.items():
+        p = Path(paths[key])
+        if not p.exists():
+            missing.append(f"{p} ({filename})")
+    if missing:
+        raise FileNotFoundError(
+            "Не найдены исходные файлы:\n  " + "\n  ".join(missing) +
+            "\nПоложите их в data/raw/ или задайте HIREFLOW_RAW_DIR."
+        )
+
 
 def read_csv(path: str) -> pd.DataFrame:
     df = pd.read_csv(path, encoding="utf-8")
@@ -37,6 +60,7 @@ def read_jsonl(path: str) -> pd.DataFrame:
     return df
 
 def extract_all(cfg: dict) -> dict:
+    check_sources(cfg)
     paths = cfg["paths"]
     return {
         "employers": read_csv(paths["employers"]),

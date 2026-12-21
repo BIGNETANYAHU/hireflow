@@ -29,7 +29,6 @@ def scrub_resume_text(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 def build_candidates_clean(df: pd.DataFrame) -> pd.DataFrame:
-    """Оставляет только безопасные поля (без ПДн)."""
     out = df.copy()
     out = scrub_resume_text(out)
     keep = ["candidate_id", "city", "resume_text", "registered_at"]
